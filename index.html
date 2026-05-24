@@ -70,12 +70,19 @@
       const now = Date.now();
       if (now - lastSubmitTime < COOLDOWN_MS) {
         const remaining = Math.ceil((COOLDOWN_MS - (now - lastSubmitTime)) / 1000);
-        submitBtn.textContent = `${remaining}秒后可再次提交`;
         submitBtn.disabled = true;
-        setTimeout(() => {
-          submitBtn.disabled = false;
-          submitBtn.textContent = '提交通知';
-        }, remaining * 1000);
+        let left = remaining;
+        submitBtn.textContent = `${left}秒后可再次提交`;
+        const interval = setInterval(() => {
+          left--;
+          if (left <= 0) {
+            clearInterval(interval);
+            submitBtn.disabled = false;
+            submitBtn.textContent = '提交通知';
+          } else {
+            submitBtn.textContent = `${left}秒后可再次提交`;
+          }
+        }, 1000);
         return;
       }
       lastSubmitTime = now;
