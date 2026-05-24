@@ -56,6 +56,9 @@
   </div>
 
   <script>
+    const COOLDOWN_MS = 10000; // 10秒冷却时间
+    let lastSubmitTime = 0;
+
     const form = document.getElementById('notifyForm');
     const submitBtn = document.getElementById('submitBtn');
     const successMessage = document.getElementById('successMessage');
@@ -63,6 +66,19 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const now = Date.now();
+      if (now - lastSubmitTime < COOLDOWN_MS) {
+        const remaining = Math.ceil((COOLDOWN_MS - (now - lastSubmitTime)) / 1000);
+        submitBtn.textContent = `${remaining}秒后可再次提交`;
+        submitBtn.disabled = true;
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '提交通知';
+        }, remaining * 1000);
+        return;
+      }
+      lastSubmitTime = now;
 
       const message = document.getElementById('message').value.trim();
       const contact = document.getElementById('contact').value.trim();
@@ -98,8 +114,12 @@
       } catch (err) {
         errorMessage.classList.remove('hidden');
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = '提交通知';
+        submitBtn.disabled = true;
+        submitBtn.textContent = '10秒后可再次提交';
+        setTimeout(() => {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '提交通知';
+        }, COOLDOWN_MS);
       }
     });
   </script>
