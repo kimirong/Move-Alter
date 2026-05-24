@@ -59,9 +59,9 @@ export default async function handler(
       });
     } else {
       console.error('WxPusher error:', result);
-      return res.status(500).json({
+      return res.status(200).json({
         success: false,
-        message: '通知发送失败',
+        message: '通知发送失败: ' + JSON.stringify(result)
       });
     }
   } catch (error) {
