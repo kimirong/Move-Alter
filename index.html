@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>挪车通知</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="icon">🚗</div>
+      <h1>挪车通知</h1>
+    </div>
+
+    <div class="content">
+      <p class="description">您好，您的车需要挪动。<br>请点击下方链接留言</p>
+
+      <div id="successMessage" class="success-message hidden">
+        ✓ 已通知车主，感谢您的留言
+      </div>
+
+      <div id="errorMessage" class="error-message hidden">
+        ✗ 通知发送失败，请稍后重试
+      </div>
+
+      <form id="notifyForm">
+        <div class="form-group">
+          <label for="message">留言（可选）</label>
+          <textarea
+            id="message"
+            name="message"
+            placeholder="您好，您的车挡住了我，麻烦挪一下"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="contact">联系方式（可选）</label>
+          <input
+            type="text"
+            id="contact"
+            name="contact"
+            placeholder="请留下您的联系方式（手机号/微信）"
+          >
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          提交通知
+        </button>
+      </form>
+    </div>
+
+    <div class="footer">
+      © 2026 挪车通知
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('notifyForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const successMessage = document.getElementById('successMessage');
+    const errorMessage = document.getElementById('errorMessage');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const message = document.getElementById('message').value.trim();
+      const contact = document.getElementById('contact').value.trim();
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '提交中...';
+      successMessage.classList.add('hidden');
+      errorMessage.classList.add('hidden');
+
+      try {
+        const response = await fetch('/api/notify', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ message, contact }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+
+        if (data.success) {
+          successMessage.classList.remove('hidden');
+          form.reset();
+          setTimeout(() => {
+            successMessage.classList.add('hidden');
+          }, 3000);
+        } else {
+          errorMessage.classList.remove('hidden');
+        }
+      } catch (err) {
+        errorMessage.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '提交通知';
+      }
+    });
+  </script>
+</body>
+</html>
