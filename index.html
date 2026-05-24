@@ -68,17 +68,17 @@
     function startCooldown(seconds) {
       if (cooldownTimeout) clearInterval(cooldownTimeout);
       submitBtn.disabled = true;
-      submitBtn.textContent = `${seconds}秒后可再次提交`;
-      const left = seconds;
+      let left = seconds;
+      submitBtn.textContent = `${left}秒后可再次提交`;
       cooldownTimeout = setInterval(() => {
-        const newLeft = left - 1;
-        if (newLeft <= 0) {
+        left = left - 1;
+        if (left <= 0) {
           clearInterval(cooldownTimeout);
           cooldownTimeout = null;
           submitBtn.disabled = false;
           submitBtn.textContent = '提交通知';
         } else {
-          submitBtn.textContent = `${newLeft}秒后可再次提交`;
+          submitBtn.textContent = `${left}秒后可再次提交`;
         }
       }, 1000);
     }
